@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Taskmaster: the task board for small teams. Assign work, share tasks and group bigger jobs into projects.">
+<title>Taskmaster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: soft pastel canvas. Floating pill nav, centred hero with a gradient "New" badge, a giant faint
+   wordmark behind a coded board preview clipped at the bottom, then a light-grey bento grid of features,
+   a split "projects" section, two role cards, FAQ, a dark CTA band and a footer.
+   Single light look by design. */
+:root{
+  --bg:#ffffff;--wash-a:#efe7ff;--wash-b:#ffe9e4;--wash-c:#fff4e8;
+  --ink:#111114;--ink-2:#2b2b31;--muted:#64646e;--faint:#9b9ba5;--line:#ececf1;
+  --tile:#f6f6fa;--tile-2:#eeeef5;--surface:#ffffff;
+  --grad-a:#7b5cff;--grad-b:#ff5c8a;--peri:#8a8cff;--peri-soft:#e3e4ff;
+  --mint:#3fb68b;--amber:#f2a33a;--late:#e0483c;--late-soft:#fdeceb;
+  --display:'Poppins','Inter',ui-sans-serif,system-ui,sans-serif;
+  --body:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --shadow:0 1px 2px rgba(17,17,20,.05),0 10px 30px rgba(17,17,20,.07);
+  --shadow-lg:0 2px 6px rgba(17,17,20,.06),0 30px 80px rgba(80,60,160,.16);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;letter-spacing:-.01em;overflow-x:hidden}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--grad-a);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.sec{padding-block:110px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.h2{font-family:var(--display);font-weight:600;font-size:clamp(34px,4.6vw,56px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.lead{color:var(--muted);font-size:18px;max-width:560px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;border-radius:10px;padding:14px 22px;font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;transition:transform .15s,background .15s}
+.btn:hover{background:#000;transform:translateY(-1px)}
+.btn svg{width:16px;height:16px}
+.btn.ghost{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:#fff}
+
+/* nav */
+.nav-wrap{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;z-index:50;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:20px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 24px rgba(17,17,20,.07);border-radius:18px;padding:10px 10px 10px 22px}
+.word{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.03em}
+.word i{font-style:normal;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:4px;margin:0 auto}
+.links a{padding:8px 14px;border-radius:10px;color:var(--ink-2);font-size:15px;font-weight:500}
+.links a:hover{background:var(--tile)}
+.nav .btn{padding:12px 18px}
+.burger{display:none;width:42px;height:42px;border-radius:10px;align-items:center;justify-content:center;margin-left:auto}
+.burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px;position:relative}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}
+.burger span::before{top:-6px}.burger span::after{top:6px}
+.mnav{display:none}
+
+/* hero */
+.hero{position:relative;padding-top:170px;overflow:hidden;background:
+  radial-gradient(60% 55% at 12% 10%,var(--wash-a) 0%,transparent 70%),
+  radial-gradient(55% 60% at 90% 25%,var(--wash-b) 0%,transparent 70%),
+  radial-gradient(70% 50% at 60% 95%,var(--wash-c) 0%,transparent 75%),#fff}
+.hero-in{text-align:center;display:flex;flex-direction:column;align-items:center;gap:24px;position:relative;z-index:2}
+.badge{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 14px 4px 4px;font-size:13.5px;font-weight:500}
+.badge b{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));border-radius:999px;padding:3px 10px;font-weight:600;font-size:12.5px}
+.hero h1{font-family:var(--display);font-weight:600;font-size:clamp(42px,6.6vw,84px);line-height:1.02;letter-spacing:-.045em;max-width:920px;text-wrap:balance}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--grad-a),var(--grad-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin:0 auto;text-align:center}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.fine{font-size:13.5px;color:var(--muted)}
+.stage{position:relative;margin-top:70px;z-index:1}
+.ghostword{position:absolute;left:50%;top:-40px;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:clamp(90px,18vw,250px);letter-spacing:-.06em;line-height:1;color:rgba(17,17,20,.045);white-space:nowrap;pointer-events:none;user-select:none}
+.frame{position:relative;max-width:1080px;margin:0 auto;border-radius:22px 22px 0 0;padding:12px 12px 0;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.9);border-bottom:0;box-shadow:var(--shadow-lg);height:470px;overflow:hidden;backdrop-filter:blur(10px)}
+.frame::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff);pointer-events:none}
+
+/* mini app */
+.app{background:#fff;border-radius:14px 14px 0 0;border:1px solid var(--line);display:grid;grid-template-columns:190px 1fr;height:100%;overflow:hidden;font-size:12.5px;text-align:left}
+.side{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:3px;background:#fcfcfe}
+.side .word{font-size:15px;padding:0 6px 12px}
+.si{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--muted);font-weight:500}
+.si.on{background:var(--tile);color:var(--ink)}
+.si svg{width:14px;height:14px}
+.si em{margin-left:auto;font-style:normal;font-size:11px;color:var(--faint)}
+.side h5{margin:14px 8px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.pj{display:flex;align-items:center;gap:8px;padding:6px 8px;color:var(--ink-2);font-weight:500}
+.pj i{width:8px;height:8px;border-radius:3px;background:var(--pc)}
+.main{padding:16px 18px;overflow:hidden}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mh h4{font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.02em}
+.mh .chips{display:flex;gap:6px}
+.chip{border:1px solid var(--line);border-radius:7px;padding:3px 9px;color:var(--muted);font-weight:500;font-size:11.5px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.col{background:var(--tile);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;border-top:3px solid var(--cc)}
+.ch{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12.5px}
+.ch small{margin-left:auto;color:var(--faint);font-weight:500;font-size:11px}
+.av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:9.5px;font-weight:600;flex-shrink:0;box-shadow:0 0 0 2px #fff}
+.av+.av{margin-left:-6px}
+.cd{background:#fff;border-radius:9px;padding:9px 10px;box-shadow:0 1px 2px rgba(17,17,20,.05);display:flex;flex-direction:column;gap:6px}
+.cd b{font-weight:600;font-size:12px;line-height:1.3}
+.cd .row{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;flex-wrap:wrap}
+.tag{border-radius:5px;padding:1px 6px;font-size:10.5px;font-weight:600}
+.tag.hi{background:#fff1e3;color:#b8650f}
+.tag.lo{background:#e9f7f1;color:#23825f}
+.tag.late{background:var(--late-soft);color:var(--late)}
+.pt{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.pt i{width:6px;height:6px;border-radius:2px;background:var(--pc)}
+
+/* bento */
+.head-c{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;margin-bottom:56px}
+.head-c .lead{text-align:center}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.tile{background:var(--tile);border-radius:24px;padding:34px;display:flex;flex-direction:column;gap:14px;min-width:0;position:relative;overflow:hidden}
+.tile h3{font-family:var(--display);font-weight:600;font-size:clamp(26px,2.6vw,34px);line-height:1.1;letter-spacing:-.03em}
+.tile p{color:var(--muted);max-width:420px}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+.demo-box{margin-top:auto;background:#fff;border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;font-weight:500;background:#fff;transition:all .15s}
+.pill.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pill .av{box-shadow:none}
+.pill svg{width:13px;height:13px;display:none}
+.pill.on svg{display:block}
+.mini-lbl{font-size:12px;font-weight:600;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.out{margin-top:12px;font-size:13px;color:var(--muted)}
+.out b{color:var(--ink)}
+.faces{display:flex;align-items:center}
+.faces .av{width:46px;height:46px;font-size:15px;box-shadow:0 0 0 3px var(--tile)}
+.faces .av+.av{margin-left:-10px}
+.faces .more{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#ffdfe6;color:#d2385f;font-weight:600;margin-left:-10px;box-shadow:0 0 0 3px var(--tile)}
+.blob{position:absolute;right:-30px;bottom:-40px;width:230px;height:230px;border-radius:44% 56% 62% 38%/42% 46% 54% 58%;background:radial-gradient(circle at 32% 28%,#ffffff 0%,#c9caff 18%,#8a8cff 52%,#5b55e8 100%);filter:drop-shadow(0 24px 40px rgba(91,85,232,.35));animation:morph 9s ease-in-out infinite}
+.blob.b2{width:120px;height:120px;right:150px;bottom:110px;background:radial-gradient(circle at 30% 28%,#fff 0%,#ffd0dc 22%,#ff8fae 60%,#e9507a 100%);filter:drop-shadow(0 18px 28px rgba(233,80,122,.3));animation-duration:11s}
+@keyframes morph{0%,100%{border-radius:44% 56% 62% 38%/42% 46% 54% 58%;transform:rotate(0)}50%{border-radius:58% 42% 40% 60%/55% 38% 62% 45%;transform:rotate(12deg)}}
+.pcard{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.pcard .t{display:flex;align-items:center;gap:10px;font-weight:600;font-family:var(--display);font-size:16px;letter-spacing:-.01em}
+.pcard .t i{width:11px;height:11px;border-radius:4px;background:var(--pc)}
+.pcard .w{font-size:12.5px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.bar i{flex:1;height:6px;border-radius:4px;background:var(--tile-2);overflow:hidden;display:block}
+.bar u{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--grad-a),var(--grad-b))}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px}
+.mcal span{padding:7px 0 9px;border-radius:8px;position:relative;font-variant-numeric:tabular-nums}
+.mcal .dow{color:var(--faint);font-weight:600;font-size:11px;padding:2px 0}
+.mcal .d{background:#fff}
+.mcal .d.dot::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--grad-a);transform:translateX(-50%)}
+.mcal .d.busy::after{width:14px;border-radius:3px}
+.mcal .d.sel{background:var(--ink);color:#fff}
+.mcal .d.sel::after{background:#fff}
+.mcal .d.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.load{display:flex;flex-direction:column;gap:12px}
+.lr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13px;font-weight:500}
+.lr .av{box-shadow:none}
+.lr i{height:8px;border-radius:5px;background:var(--tile-2);overflow:hidden;display:block}
+.lr u{display:block;height:100%;border-radius:5px;background:var(--ink)}
+.lr.hot u{background:linear-gradient(90deg,var(--amber),var(--late))}
+.lr em{font-style:normal;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fc{border-radius:9px;padding:7px 13px;font-size:13px;font-weight:500;background:#fff;color:var(--ink-2);box-shadow:0 1px 2px rgba(17,17,20,.05)}
+.fc.on{background:var(--ink);color:#fff}
+.fc.late{color:var(--late)}
+.status{display:flex;flex-direction:column;gap:8px}
+.st{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:500;box-shadow:0 1px 2px rgba(17,17,20,.05)}
+.st svg{width:18px;height:18px;flex-shrink:0}
+.st small{margin-left:auto;color:var(--faint);font-weight:500}
+
+/* split */
+.split{display:grid;grid-template-columns:1fr 1.05fr;gap:70px;align-items:center}
+.split>*{min-width:0}
+.checks{list-style:none;padding:0;margin:26px 0 34px;display:flex;flex-direction:column;gap:14px}
+.checks li{display:flex;align-items:center;gap:12px;font-weight:500;color:var(--ink-2)}
+.checks svg{width:22px;height:22px;flex-shrink:0}
+.trip{position:relative;background:linear-gradient(140deg,var(--wash-a),var(--wash-b));border-radius:28px;padding:34px}
+.trip .pg{background:#fff;border-radius:18px;box-shadow:var(--shadow-lg);padding:22px}
+.trip h4{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.trip h4 i{width:12px;height:12px;border-radius:4px;background:#3d6b5c}
+.trip .meta{color:var(--muted);font-size:13px;margin:4px 0 14px}
+.tl{display:flex;flex-direction:column}
+.ti{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font-size:13.5px}
+.ti .c{flex:none;width:17px;height:17px;border-radius:50%;border:1.6px solid #cfcfd8;flex-shrink:0}
+.ti .c.half{border-color:var(--ink);background:linear-gradient(90deg,transparent 50%,var(--ink) 50%)}
+.ti .c.done{border-color:var(--mint);background:var(--mint)}
+.ti span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ti.d span{color:var(--faint);text-decoration:line-through}
+.ti small{color:var(--muted);font-size:12px;white-space:nowrap}
+.ti small.l{color:var(--late);font-weight:600}
+.float{position:absolute;right:-18px;top:-22px;background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500}
+.float i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:#fff}
+.float i svg{width:15px;height:15px}
+
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.role{background:var(--tile);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px}
+.role.dark{background:var(--ink);color:#fff}
+.role.dark p,.role.dark li{color:#c9c9d3}
+.role .lbl{display:inline-flex;align-self:flex-start;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;background:#fff;color:var(--ink)}
+.role.dark .lbl{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:#fff}
+.role h3{font-family:var(--display);font-weight:600;font-size:30px;letter-spacing:-.03em}
+.role p{color:var(--muted)}
+.role ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:11px;font-size:15px}
+.role li{display:flex;gap:10px;align-items:flex-start;color:var(--ink-2)}
+.role li svg{width:18px;height:18px;flex-shrink:0;margin-top:3px}
+.seats{font-family:var(--display);font-weight:600;font-size:64px;letter-spacing:-.05em;line-height:1}
+.seats span{font-size:22px;color:var(--muted);letter-spacing:-.02em}
+.dots{display:flex;gap:8px;margin-top:auto}
+.dots i{width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--tile)}
+.dots i.e{background:transparent;box-shadow:inset 0 0 0 2px #d4d4de}
+
+/* faq */
+.faq{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qa{background:var(--tile);border-radius:18px;overflow:hidden}
+.qa button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;text-align:left;padding:22px 26px;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.015em}
+.qa button i{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0;transition:transform .2s}
+.qa button i svg{width:14px;height:14px}
+.qa.open button i{transform:rotate(45deg);background:var(--ink);color:#fff}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{padding:0 26px 22px;color:var(--muted);max-width:680px}
+
+/* cta + footer */
+.cta{position:relative;overflow:hidden;background:var(--ink);color:#fff;border-radius:32px;padding:80px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+.cta::before{content:"";position:absolute;inset:-40%;background:radial-gradient(35% 35% at 20% 30%,rgba(123,92,255,.45),transparent 70%),radial-gradient(30% 35% at 85% 70%,rgba(255,92,138,.4),transparent 70%);pointer-events:none}
+.cta>*{position:relative}
+.cta .h2{color:#fff;max-width:720px}
+.cta p{color:#c9c9d3;max-width:520px}
+.cta .btn{background:#fff;color:var(--ink)}
+.cta .btn:hover{background:#f1f1f6}
+footer{padding-block:70px 40px}
+.foot{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:30px}
+.foot p{color:var(--muted);font-size:14.5px;margin-top:12px;max-width:300px}
+.foot h4{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+.foot ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.foot a:hover{color:var(--grad-a)}
+.copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:50px;padding-top:24px;font-size:13.5px;color:var(--faint)}
+
+/* reveal */
+.rv{transition:opacity .7s ease,transform .7s ease}
+.js .rv.pre{opacity:0;transform:translateY(22px)}
+
+@media(max-width:980px){
+  .links,.nav>.btn{display:none}
+  .burger{display:flex}
+  .mnav{position:absolute;left:16px;right:16px;top:calc(100% + 8px);background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);padding:10px;flex-direction:column}
+  .mnav.open{display:flex}
+  .mnav a{padding:12px 14px;border-radius:10px;font-weight:500}
+  .mnav a:hover{background:var(--tile)}
+  .mnav .btn{margin-top:6px}
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s2,.s3,.s4{grid-column:span 2}
+  .split{grid-template-columns:1fr;gap:44px}
+  .roles{grid-template-columns:1fr 1fr}
+  .roles .role:last-child{grid-column:span 2}
+  .foot{grid-template-columns:1fr 1fr}
+  .foot>div:first-child{grid-column:span 2}
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+}
+@media(max-width:640px){
+  .sec{padding-block:80px}
+  .hero{padding-top:140px}
+  .frame{height:400px}
+  .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols .col:nth-child(n+3){display:none}
+  .mh .chips{display:none}
+  .tile{padding:26px;border-radius:20px}
+  .roles{grid-template-columns:1fr}
+  .roles .role:last-child{grid-column:auto}
+  .cta{padding:60px 22px;border-radius:24px}
+  .float{right:8px;top:-18px}
+  .trip{padding:20px}
+  .blob{width:170px;height:170px}
+  .blob.b2{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.js .rv.pre{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a href="#top" class="word">taskmaster<i>.</i></a>
+    <div class="links"><a href="#product">Product</a><a href="#features">Features</a><a href="#projects">Projects</a><a href="#roles">Roles</a><a href="#faq">FAQ</a></div>
+    <a class="btn" href="/app/">Open the board</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span></button>
+    <div class="mnav" id="mnav"><a href="#product">Product</a><a href="#features">Features</a><a href="#projects">Projects</a><a href="#roles">Roles</a><a href="#faq">FAQ</a><a class="btn" href="/app/">Open the board</a></div>
+  </nav>
+</div>
+
+<main id="top">
+<section class="hero" id="product">
+  <div class="wrap hero-in">
+    <a href="#projects" class="badge rv"><b>New</b>Projects for bigger jobs →</a>
+    <h1 class="rv">Every task, every project, <em>one board.</em></h1>
+    <p class="lead rv">Taskmaster shows who’s doing what across your team. Assign work to anyone, share a task between people, and group bigger jobs into one project.</p>
+    <div class="ctas rv"><a class="btn" href="/app/">Try the demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn ghost" href="#features">See how it works</a></div>
+    <p class="fine rv">Built for small teams of up to six. Sign in with Google, using your work or personal email.</p>
+  </div>
+  <div class="stage wrap">
+    <div class="ghostword" aria-hidden="true">taskmaster</div>
+    <div class="frame rv" role="img" aria-label="Preview of the Taskmaster board showing tasks in a column for each teammate">
+      <div class="app" aria-hidden="true">
+        <aside class="side"><span class="word">taskmaster<i>.</i></span>
+          <span class="si on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Team</span>
+          <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h12"/></svg>My tasks<em>3</em></span>
+          <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h12M12 6l6 6-6 6"/></svg>Assigned by me<em>7</em></span>
+          <h5>Projects</h5>
+          <span class="pj" style="--pc:#3d6b5c"><i></i>Website relaunch</span>
+          <span class="pj" style="--pc:#a0673f"><i></i>Team offsite</span>
+          <span class="pj" style="--pc:#3d5a73"><i></i>Client onboarding</span>
+        </aside>
+        <div class="main">
+          <div class="mh"><h4>Who’s doing what</h4><div class="chips"><span class="chip on">Any date</span><span class="chip">Today</span><span class="chip">Next 7 days</span><span class="chip">Overdue</span></div></div>
+          <div class="cols">
+            <div class="col" style="--cc:#7b5cff"><div class="ch"><span class="av" style="--c:#2f2f3a">AK</span>Aanya<small>3 open</small></div>
+              <div class="cd"><b>Approve the offsite budget</b><div class="row"><span class="tag hi">High</span>Tomorrow</div></div>
+              <div class="cd"><b>Sign off the final page designs</b><div class="row"><span class="pt" style="--pc:#3d6b5c"><i></i>Website</span>· with <span class="av" style="--c:#7b5cff">ZK</span></div></div></div>
+            <div class="col" style="--cc:#ff5c8a"><div class="ch"><span class="av" style="--c:#7b5cff">ZK</span>Zoya<small>5 open</small></div>
+              <div class="cd"><b>Send the revised quote to the client</b><div class="row"><span class="tag hi">High</span>Today · In progress</div></div>
+              <div class="cd"><b>Write the new homepage copy</b><div class="row">Tomorrow · with <span class="av" style="--c:#f2a33a">KS</span></div></div>
+              <div class="cd"><b>Plan the launch day post</b><div class="row"><span class="tag lo">Low</span>Tue, 17 Nov</div></div></div>
+            <div class="col" style="--cc:#f2a33a"><div class="ch"><span class="av" style="--c:#f2a33a">KS</span>Kabir<small>4 open</small></div>
+              <div class="cd"><b>Reconcile last month’s invoices</b><div class="row"><span class="tag late">Overdue</span>Yesterday</div></div>
+              <div class="cd"><b>Test the site on phones</b><div class="row"><span class="pt" style="--pc:#3d6b5c"><i></i>Website</span>· Mon, 16 Nov</div></div></div>
+            <div class="col" style="--cc:#3fb68b"><div class="ch"><span class="av" style="--c:#3fb68b">DM</span>Dev<small>4 open</small></div>
+              <div class="cd"><b>Collect photos from the team</b><div class="row"><span class="tag late">Overdue</span>from Zoya</div></div>
+              <div class="cd"><b>Draft the weekly client newsletter</b><div class="row">Tomorrow · In progress</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="features">
+  <div class="wrap">
+    <div class="head-c rv"><span class="eyebrow">Features</span><h2 class="h2">Everything a small team needs. Nothing it doesn’t.</h2><p class="lead">Six people, one board, no training session. Here’s what’s inside.</p></div>
+    <div class="bento">
+      <article class="tile s3 rv">
+        <h3>Assign to anyone, or to several people</h3>
+        <p>Owners and managers can hand work to each other. Pick one person or a few. Try it.</p>
+        <div class="demo-box">
+          <p class="mini-lbl">Assign to</p>
+          <div class="pills" id="assign" role="group" aria-label="Assign to">
+            <button class="pill" data-p="Aanya" aria-pressed="false"><span class="av" style="--c:#2f2f3a">AK</span>Aanya<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+            <button class="pill on" data-p="Zoya" aria-pressed="true"><span class="av" style="--c:#7b5cff">ZK</span>Zoya<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+            <button class="pill on" data-p="Kabir" aria-pressed="true"><span class="av" style="--c:#f2a33a">KS</span>Kabir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+            <button class="pill" data-p="Dev" aria-pressed="false"><span class="av" style="--c:#3fb68b">DM</span>Dev<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+          </div>
+          <p class="out" id="assign-out" aria-live="polite"></p>
+        </div>
+      </article>
+      <article class="tile s3 rv">
+        <h3>Shared tasks, one status</h3>
+        <p>A task with three people shows up in each of their columns. When one of them ticks it off, it’s done for everyone.</p>
+        <div class="status" style="margin-top:auto">
+          <div class="st"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.4" fill="none" stroke="#cfcfd8" stroke-width="1.6"/></svg>To do<small>Waiting to start</small></div>
+          <div class="st"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.4" fill="none" stroke="#111114" stroke-width="1.6"/><path d="M9 4a5 5 0 0 1 0 10z" fill="#111114"/></svg>In progress<small>Someone’s on it</small></div>
+          <div class="st"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="8.4" fill="#3fb68b"/><path d="m5.6 9.2 2.3 2.3 4.4-4.7" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Done<small>For everyone on it</small></div>
+        </div>
+      </article>
+      <article class="tile s4 rv" style="min-height:360px">
+        <h3>Projects for bigger jobs</h3>
+        <p>Group everything for a launch, an event or a client into one project with its own dates. Open it to see the work by person or by date.</p>
+        <div class="pcard" style="max-width:380px;margin-top:auto;position:relative;z-index:1;--pc:#3d6b5c">
+          <div class="t"><i></i>Website relaunch</div>
+          <div class="w">Mon, 23 Nov – Fri, 27 Nov</div>
+          <div class="bar"><i><u style="width:43%"></u></i>3 of 7 done</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted)"><span><span class="av" style="--c:#2f2f3a">AK</span><span class="av" style="--c:#7b5cff">ZK</span><span class="av" style="--c:#f2a33a">KS</span><span class="av" style="--c:#3fb68b">DM</span></span><span>Next: Tomorrow</span></div>
+        </div>
+        <div class="blob" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+      </article>
+      <article class="tile s2 rv">
+        <h3>A calendar that knows who’s busy</h3>
+        <p>Dots show the days someone already has work due.</p>
+        <div class="demo-box" style="padding:14px">
+          <div class="mcal" aria-hidden="true">
+            <span class="dow">M</span><span class="dow">T</span><span class="dow">W</span><span class="dow">T</span><span class="dow">F</span><span class="dow">S</span><span class="dow">S</span>
+            <span class="d">9</span><span class="d dot">10</span><span class="d today">11</span><span class="d dot busy">12</span><span class="d">13</span><span class="d">14</span><span class="d">15</span>
+            <span class="d dot">16</span><span class="d sel">17</span><span class="d">18</span><span class="d dot">19</span><span class="d">20</span><span class="d">21</span><span class="d">22</span>
+          </div>
+        </div>
+      </article>
+      <article class="tile s2 rv">
+        <h3>See who’s overloaded</h3>
+        <p>Each column shows a load bar before anyone has to ask.</p>
+        <div class="demo-box load">
+          <div class="lr"><span class="av" style="--c:#7b5cff">ZK</span><i><u style="width:100%"></u></i><em>5 open</em></div>
+          <div class="lr hot"><span class="av" style="--c:#f2a33a">KS</span><i><u style="width:80%"></u></i><em>1 late</em></div>
+          <div class="lr"><span class="av" style="--c:#3fb68b">DM</span><i><u style="width:60%"></u></i><em>3 open</em></div>
+          <div class="lr"><span class="av" style="--c:#2f2f3a">AK</span><i><u style="width:40%"></u></i><em>2 open</em></div>
+        </div>
+      </article>
+      <article class="tile s2 rv">
+        <h3>Find anything fast</h3>
+        <p>Filter by date or project, or press / and search.</p>
+        <div class="fchips" style="margin-top:auto"><span class="fc on">Any date</span><span class="fc">Today</span><span class="fc">Next 7 days</span><span class="fc late">Overdue</span><span class="fc">All projects</span></div>
+      </article>
+      <article class="tile s2 rv">
+        <h3>Your whole team, at a glance</h3>
+        <p>One column per person. Drag a card to hand it over.</p>
+        <div class="faces" style="margin-top:auto"><span class="av" style="--c:#2f2f3a">AK</span><span class="av" style="--c:#ff5c8a">RM</span><span class="av" style="--c:#7b5cff">ZK</span><span class="av" style="--c:#f2a33a">KS</span><span class="more">+1</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="projects" style="padding-top:20px">
+  <div class="wrap split">
+    <div class="rv">
+      <span class="eyebrow">Built for bigger jobs</span>
+      <h2 class="h2" style="margin-top:14px">A big job becomes one tidy project.</h2>
+      <p class="lead" style="margin-top:18px">A launch, an event or a new client: every task, date and note lives in one place. Everyone working on it sees the whole picture, and overdue items show up in red before anyone has to chase you.</p>
+      <ul class="checks">
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff5c8a" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#ff5c8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Dates and notes on the project</li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff5c8a" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#ff5c8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Split one job between two people</li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff5c8a" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="#ff5c8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Progress bar from first task to last</li>
+      </ul>
+      <a class="btn" href="/app/">Open the demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="trip rv" role="img" aria-label="Example project page for a website relaunch with seven tasks">
+      <div class="float" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></i>Zoya finished “Agree the page list”</div>
+      <div class="pg" aria-hidden="true">
+        <h4><i></i>Website relaunch</h4>
+        <p class="meta">Mon, 23 Nov – Fri, 27 Nov · in 12 days</p>
+        <div class="bar" style="margin-bottom:12px"><i><u style="width:43%"></u></i>3 of 7 done</div>
+        <div class="tl">
+          <div class="ti"><span class="c"></span><span>Collect photos from the team</span><small class="l">Yesterday</small></div>
+          <div class="ti"><span class="c half"></span><span>Write the new homepage copy</span><small>Tomorrow</small></div>
+          <div class="ti"><span class="c"></span><span>Test the site on phones</span><small>Mon, 16 Nov</small></div>
+          <div class="ti"><span class="c"></span><span>Plan the launch day post</span><small>Tue, 17 Nov</small></div>
+          <div class="ti d"><span class="c done"></span><span>Agree the page list</span><small>Done</small></div>
+          <div class="ti d"><span class="c done"></span><span>Choose the new colours</span><small>Done</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="roles" style="padding-top:40px">
+  <div class="wrap">
+    <div class="head-c rv"><span class="eyebrow">Roles</span><h2 class="h2">Three roles. Clear rules.</h2><p class="lead">Anyone can assign to anyone. Roles only decide what you can see and change, and they belong to the job, not the person.</p></div>
+    <div class="roles">
+      <article class="role rv">
+        <span class="lbl">Manager</span><h3>Focus on your work</h3><p>See what you were given and what you handed out.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>Assign tasks to anyone, owners included</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>See every task in projects you’re part of</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>Edit the tasks you created; update status on yours</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#111114" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>Create projects for bigger jobs</li>
+        </ul>
+      </article>
+      <article class="role dark rv">
+        <span class="lbl">Owner &amp; Coordinator</span><h3>See the whole team</h3><p>Every task, every project, every person. The Coordinator role can be handed to whoever runs coordination next.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>Everything a manager can do</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>See and edit every task and project</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>Spot overload and reassign with a drag</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>Add teammates and import tasks from your old tool</li>
+        </ul>
+      </article>
+      <article class="role rv">
+        <span class="lbl">Team size</span>
+        <p class="seats">6 <span>seats</span></p>
+        <p>Sized for a small, close team. Sign in with Google using any email, work or personal. Only people on the team list get in.</p>
+        <div class="dots" aria-hidden="true"><i style="--c:#2f2f3a"></i><i style="--c:#ff5c8a"></i><i style="--c:#7b5cff"></i><i style="--c:#f2a33a"></i><i style="--c:#3fb68b"></i><i class="e"></i></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" style="padding-top:40px">
+  <div class="wrap">
+    <div class="head-c rv"><span class="eyebrow">FAQ</span><h2 class="h2">Questions, answered.</h2></div>
+    <div class="faq" id="faq-list">
+      <div class="qa open"><button aria-expanded="true" aria-controls="a1" id="q1">How does everyone sign in?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button><div class="ans" id="a1" role="region" aria-labelledby="q1"><div><p>With Google, using any email: your work address or a personal Gmail. There are no passwords to remember, and only email addresses an owner or the Coordinator has added to the team list can get in.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false" aria-controls="a2" id="q2">Can one task have more than one person?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button><div class="ans" id="a2" role="region" aria-labelledby="q2"><div><p>Yes. Pick as many people as you need. The task shows in each of their columns, and the status is shared, so when one of them marks it done it’s done for everyone.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false" aria-controls="a3" id="q3">What is a project for?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button><div class="ans" id="a3" role="region" aria-labelledby="q3"><div><p>Anything with several tasks, like a product launch, a client event or a team offsite. A project has dates and notes, and you can view its tasks by person or by date.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false" aria-controls="a4" id="q4">Can managers see everything?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button><div class="ans" id="a4" role="region" aria-labelledby="q4"><div><p>No. Managers see tasks they gave or were given, plus every task in a project they’re part of. Owners and the Coordinator see the whole team.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false" aria-controls="a5" id="q5">Does it work on a phone?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button><div class="ans" id="a5" role="region" aria-labelledby="q5"><div><p>Yes, though it’s designed for a laptop first. On a phone, the team columns scroll sideways and the lists stack neatly.</p></div></div></div>
+      <div class="qa"><button aria-expanded="false" aria-controls="a6" id="q6">Can we bring tasks over from our current tool?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></button><div class="ans" id="a6" role="region" aria-labelledby="q6"><div><p>Yes. Export your tasks as an Excel or CSV file and an owner or the Coordinator can import it. Each task goes to the same person it was assigned to, and you see a preview before anything is added.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:20px">
+  <div class="cta rv"><span class="eyebrow" style="color:#c9c9d3">Ready when you are</span><h2 class="h2">Clear the board. Start with the demo.</h2><p>Click around as an owner, the Coordinator or a manager. Sample tasks only, so nothing you change affects anyone.</p><a class="btn" href="/app/">Open the demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><span class="word">taskmaster<i>.</i></span><p>The task board for small teams. Who’s doing what, at a glance.</p></div>
+      <div><h4>Product</h4><ul><li><a href="#product">Overview</a></li><li><a href="#features">Features</a></li><li><a href="#projects">Projects</a></li></ul></div>
+      <div><h4>Team</h4><ul><li><a href="#roles">Roles</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Get started</h4><ul><li><a href="/app/">Open the demo</a></li></ul></div>
+    </div>
+    <div class="copy"><span>© 2026 Taskmaster</span><span>Made for teams of up to six</span></div>
+  </div>
+</footer>
+
+<script>
+(()=>{
+document.documentElement.classList.add('js');
+/* mobile menu */
+const burger=document.getElementById('burger'),mnav=document.getElementById('mnav');
+burger.addEventListener('click',()=>{const o=mnav.classList.toggle('open');burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Close menu':'Open menu');});
+mnav.addEventListener('click',e=>{if(e.target.closest('a')){mnav.classList.remove('open');burger.setAttribute('aria-expanded','false');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mnav.classList.contains('open')){mnav.classList.remove('open');burger.setAttribute('aria-expanded','false');burger.focus();}});
+/* assign demo */
+const box=document.getElementById('assign'),out=document.getElementById('assign-out');
+function sayAssign(){const on=[...box.querySelectorAll('.pill.on')].map(b=>b.dataset.p);
+  out.innerHTML=on.length===0?'Pick at least one person.':on.length===1?`Button reads <b>Assign to ${on[0]}</b>.`:`Button reads <b>Assign to ${on.length} people</b>. It shows in ${on.join(' and ')}’s columns.`.replace(/ and (?=[^ ]+ and )/,', ');}
+box.addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on);sayAssign();});
+sayAssign();
+/* faq */
+document.getElementById('faq-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const qa=b.parentElement,o=!qa.classList.contains('open');qa.classList.toggle('open',o);b.setAttribute('aria-expanded',o);});
+/* reveal: content is visible at rest; only items below the first screen fade in as they arrive */
+const els=[...document.querySelectorAll('.rv')];
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const vh=innerHeight;els.forEach(el=>{if(el.getBoundingClientRect().top>vh*0.95)el.classList.add('pre');});
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.remove('pre');io.unobserve(en.target);}}),{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(el=>el.classList.contains('pre')&&io.observe(el));
+  setTimeout(()=>els.forEach(el=>el.classList.remove('pre')),4000);
+}
+})();
+</script>
+
+</body>
+</html>
